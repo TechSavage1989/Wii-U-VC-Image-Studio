@@ -13,6 +13,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  route:
+    # Shared routing: idle SERVER2025 runners first, GitHub-hosted otherwise.
+    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
+    with:
+      jobs: windows
+      use-server: ${{ vars.USE_SERVER2025 }}
+    secrets: inherit
   tests:
     # Pinned: Playwright's Chromium does not support the Ubuntu 26.04 image ubuntu-latest now uses.
     runs-on: ubuntu-24.04
@@ -36,7 +43,8 @@ jobs:
           python scripts/check_root.py
           python -m pytest -q
   windows:
-    runs-on: ${{ vars.USE_SERVER2025 == 'true' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","Windows","server2025"]') || 'windows-latest' }}
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.runners).windows }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

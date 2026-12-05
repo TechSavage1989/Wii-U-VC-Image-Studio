@@ -23,6 +23,11 @@ import zipfile
 
 APP_ID = "TechSavage1989.Wii-U-VC-Image-Studio"
 REPO = "TechSavage1989/Wii-U-VC-Image-Studio"
+# The repository is moving from the TechSavage1989 account to the TechSavageWorks
+# organization under the same name. GitHub redirects the old release paths to the
+# new owner, so release URLs under either owner are trusted. The feed and the
+# manifest URLs deliberately stay on the current owner until after the move.
+TRUSTED_REPOS = (REPO, "TechSavageWorks/Wii-U-VC-Image-Studio")
 EXE = "Wii_U_VC_Image_Studio.exe"
 RELEASES = f"https://github.com/{REPO}/releases"
 FEED = RELEASES + "/latest/download/update-manifest.json"
@@ -64,7 +69,7 @@ def trusted_url(url, *, redirected=False):
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or parsed.username or parsed.password or parsed.fragment or parsed.port not in (None, 443):
         raise ValueError("Update URL must use trusted HTTPS")
-    if parsed.hostname == "github.com" and parsed.path.startswith(f"/{REPO}/releases/"):
+    if parsed.hostname == "github.com" and parsed.path.startswith(tuple(f"/{repo}/releases/" for repo in TRUSTED_REPOS)):
         if "/../" not in parsed.path and "%" not in parsed.path and not parsed.query:
             return url
     if redirected and parsed.hostname == "release-assets.githubusercontent.com":
@@ -91,8 +96,8 @@ def validate_manifest(data):
     version_key(version)
     if data.get("platform") != "windows-x64":
         raise ValueError("Release is not Windows x64")
-    expected_prefix = RELEASES + f"/download/v{version}/"
-    if not trusted_url(data.get("url", "")).startswith(expected_prefix):
+    expected_prefixes = tuple(f"https://github.com/{repo}/releases/download/v{version}/" for repo in TRUSTED_REPOS)
+    if not trusted_url(data.get("url", "")).startswith(expected_prefixes):
         raise ValueError("Asset URL does not match the release version")
     if not str(data["url"]).endswith(".zip"):
         raise ValueError("Expected a portable ZIP release")

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-APP_VERSION = "5.06.0"
+APP_VERSION = "5.06.1"
 
 HELP_SECTIONS: list[tuple[str, str]] = [
     (

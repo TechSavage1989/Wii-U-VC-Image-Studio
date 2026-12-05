@@ -18,7 +18,7 @@ from .config import config_dir
 
 
 RAW_ROOT = "https://raw.githubusercontent.com/libretro/libretro-database/master"
-USER_AGENT = "Wii-U-VC-Image-Builder/5.06.0"
+USER_AGENT = "Wii-U-VC-Image-Builder/5.06.1"
 
 SYSTEM_DATABASE_NAMES = {
     "Nintendo DS": "Nintendo - Nintendo DS",

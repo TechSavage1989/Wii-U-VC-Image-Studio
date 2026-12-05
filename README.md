@@ -156,6 +156,9 @@ The current ROM list closes on restart; exported files and saved settings remain
 The installer verifies package size, SHA-256, application/version identity, ZIP
 contents and Windows x64 executable resources, then waits for a visible healthy
 window. It preserves the running executable filename, including custom names.
+From 5.06.1, updates keep working after the repository moves from TechSavage1989
+to the TechSavageWorks organization: GitHub's redirect is followed only to this
+same repository under either owner.
 
 - Existing settings: %APPDATA%/Wii_U_VC_Image_Builder/settings.json.
 - Custom configuration pointer: config_location.json in that same directory.

@@ -48,6 +48,14 @@ the API alone does not reliably emit a push. Updating that release ref is a
 publication action and requires approved release scope. Documentation-only main
 pushes skip binary builds and publication.
 
+## Organization move
+
+The repository is moving to the TechSavageWorks organization (same name).
+vc_extractor/updater.py TRUSTED_REPOS accepts release URLs under both owners;
+keep REPO, FEED, manifest URLs, APP_ID and CompanyName on TechSavage1989 until
+after the move. Never widen the allowlist beyond these two owners of this repo.
+Workflows use the checkout's own repository and hard-code no owner.
+
 ## Repository standards (all contributors and AI tools)
 
 This repository follows the shared TechSavage1989 standard in [`docs/REPOSITORY_STANDARDS.md`](docs/REPOSITORY_STANDARDS.md), the same file in every app repository. Read it before changing anything. In short:

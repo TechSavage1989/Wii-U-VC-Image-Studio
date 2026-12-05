@@ -19,7 +19,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 GITHUB_API_ROOT = "https://api.github.com/repos"
-USER_AGENT = "Wii-U-VC-Image-Builder/5.06.0"
+USER_AGENT = "Wii-U-VC-Image-Builder/5.06.1"
 MAX_ARTWORK_BYTES = 24 * 1024 * 1024
 MAX_INDEX_BYTES = 48 * 1024 * 1024
 TREE_INDEX_MAX_AGE_SECONDS = 24 * 60 * 60

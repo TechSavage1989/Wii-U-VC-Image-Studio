@@ -1104,7 +1104,7 @@ def test_v436_activity_file_logging_writes_each_line_immediately(tmp_path: Path)
     files = list(tmp_path.glob("*.log"))
     assert len(files) == 1
     text = files[0].read_text(encoding="utf-8")
-    assert "Wii U VC Image Studio v5.06.0 Activity Log" in text
+    assert "Wii U VC Image Studio v5.06.1 Activity Log" in text
     assert "First live line" in text
     assert "Second live line" in text
 

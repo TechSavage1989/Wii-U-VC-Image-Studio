@@ -46,9 +46,8 @@ def main():
         bundle.write(ROOT / "THIRD_PARTY_NOTICES.txt", prefix + "THIRD_PARTY_NOTICES.txt")
     manifest = {"schema": 1, **identity, "platform": "windows-x64", "size": archive.stat().st_size,
                 "sha256": digest(archive), "url": RELEASES + f"/download/v{APP_VERSION}/{archive.name}",
-                "notes": ["Preserves the v5.05 artwork, capture, preview and sound workflows under the Studio name.",
-                          "Adds explicit, verified portable updates with stable executable naming and rollback.",
-                          "Keeps existing settings and custom configuration-folder choices."]}
+                "notes": ["Ready for the repository's move to the TechSavageWorks organization: updates keep working after the move.",
+                          "Settings, exports, custom configuration folders and the executable name are unchanged."]}
     validate_manifest(manifest)
     (out / "update-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     subprocess.run([sys.executable, "scripts/package_source.py"], cwd=ROOT, check=True)

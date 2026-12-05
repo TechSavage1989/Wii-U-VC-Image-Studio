@@ -107,7 +107,7 @@ def test_bootstrap_returns_serializable_empty_state(api: WebUIApi):
     result = api.bootstrap()
     assert result["ok"]
     state = result["state"]
-    assert state["version"] == "5.06.0"
+    assert state["version"] == "5.06.1"
     assert state["jobs"] == []
     assert state["busy"] is False
     assert state["preview_detached"] is False

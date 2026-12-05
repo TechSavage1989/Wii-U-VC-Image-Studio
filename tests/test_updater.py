@@ -6,6 +6,7 @@ import struct
 import threading
 import time
 import urllib.error
+import urllib.request
 import zipfile
 
 import pytest
@@ -39,6 +40,68 @@ def settle(manager):
 def test_reject_untrusted_urls(url):
     with pytest.raises(ValueError):
         u.trusted_url(url)
+
+
+OLD_OWNER = "https://github.com/TechSavage1989/Wii-U-VC-Image-Studio/releases"
+NEW_OWNER = "https://github.com/TechSavageWorks/Wii-U-VC-Image-Studio/releases"
+EVIL_OWNER = "https://github.com/evil/Wii-U-VC-Image-Studio/releases"
+
+
+def test_feed_and_manifest_urls_stay_on_current_owner():
+    assert u.RELEASES == OLD_OWNER
+    assert u.FEED == OLD_OWNER + "/latest/download/update-manifest.json"
+    assert u.APP_ID == "TechSavage1989.Wii-U-VC-Image-Studio"
+
+
+@pytest.mark.parametrize("base", [OLD_OWNER, NEW_OWNER])
+@pytest.mark.parametrize("redirected", [False, True])
+def test_releases_under_either_owner_are_trusted(base, redirected):
+    for url in (base + "/latest/download/update-manifest.json", base + "/download/v5.07.0/app.zip"):
+        assert u.trusted_url(url, redirected=redirected) == url
+
+
+@pytest.mark.parametrize("url", [EVIL_OWNER + "/download/v5.07.0/app.zip",
+                                  "https://github.com/TechSavageWorks/other/releases/download/v5.07.0/app.zip",
+                                  "https://github.com/TechSavageWorksEvil/Wii-U-VC-Image-Studio/releases/a",
+                                  "https://github.com/TechSavageWorks/Wii-U-VC-Image-Studio-evil/releases/a",
+                                  NEW_OWNER + "/../secret", NEW_OWNER + "/a?x=1",
+                                  "http://github.com/TechSavageWorks/Wii-U-VC-Image-Studio/releases/a"])
+@pytest.mark.parametrize("redirected", [False, True])
+def test_other_owners_and_unsafe_new_owner_urls_rejected(url, redirected):
+    with pytest.raises(ValueError):
+        u.trusted_url(url, redirected=redirected)
+
+
+def redirect(newurl):
+    request = urllib.request.Request(u.FEED)
+    return u.SafeRedirect().redirect_request(request, None, 301, "Moved Permanently", {}, newurl)
+
+
+def test_redirect_after_repository_move_is_followed():
+    moved = NEW_OWNER + "/latest/download/update-manifest.json"
+    assert redirect(moved).full_url == moved
+    asset = "https://release-assets.githubusercontent.com/github-production-release-asset/1/x"
+    assert redirect(asset).full_url == asset
+
+
+@pytest.mark.parametrize("newurl", [EVIL_OWNER + "/latest/download/update-manifest.json",
+                                     "https://github.com/evil/other/releases/a", "https://evil.test/a"])
+def test_redirect_to_other_owner_rejected(newurl):
+    with pytest.raises(ValueError):
+        redirect(newurl)
+
+
+@pytest.mark.parametrize("base", [OLD_OWNER, NEW_OWNER])
+def test_manifest_accepts_either_owner(base):
+    data = {**manifest(), "url": base + "/download/v5.07.0/app.zip"}
+    assert u.validate_manifest(data) is data
+
+
+@pytest.mark.parametrize("url", [EVIL_OWNER + "/download/v5.07.0/app.zip", NEW_OWNER + "/download/v9.0/app.zip",
+                                  NEW_OWNER + "/latest/download/app.zip"])
+def test_manifest_rejects_other_owner_or_version(url):
+    with pytest.raises(ValueError):
+        u.validate_manifest({**manifest(), "url": url})
 
 
 @pytest.mark.parametrize("change", [{"app_id": "wrong"}, {"version": "../x"}, {"platform": "windows-arm64"},

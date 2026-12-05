@@ -11,6 +11,13 @@ cooldown, 5-minute periodic checks, exponential error backoff and Retry-After.
 Cached metadata is not presented as a successful offline check. No check starts
 a download. Cached error backoff is persisted where possible.
 
+The repository is moving from the TechSavage1989 account to the TechSavageWorks
+organization under the same name. From 5.06.1 the allowlist accepts this
+repository's release paths under either owner, so GitHub's redirect from the old
+path keeps working after the move. Any other owner or repository is still refused.
+The feed and manifest URLs stay on TechSavage1989 until after the move.
+5.06.0 refuses the new owner's redirect, so it must update to 5.06.1 before the move.
+
 Download verifies an allowlisted repository URL, HTTPS redirects, maximum size,
 SHA-256 and an exact ZIP file allowlist. The package has four files under one root.
 Symlinks, duplicate entries, traversal, extra executables and excessive expansion

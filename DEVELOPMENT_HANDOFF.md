@@ -14,6 +14,13 @@ CI: https://github.com/TechSavage1989/Wii-U-VC-Image-Studio/actions/runs/4100443
 All three release jobs passed. Tag, four downloadable assets and GitHub asset
 digests were verified; the updater verified the actual public HTTPS download.
 
+Source version 5.06.1 is the organization-move bridge, not yet published. The
+updater trusts this repository's release paths under TechSavage1989 and
+TechSavageWorks (TRUSTED_REPOS), so GitHub's post-transfer redirect is followed.
+REPO, the feed, manifest URLs, APP_ID and CompanyName stay on TechSavage1989.
+Publish 5.06.1 and let installs pick it up before transferring the repository;
+5.06.0 refuses the new owner's redirect.
+
 Read AGENTS.md for scope and folder responsibilities. Source package remains
 vc_extractor/ with bundled webui_assets/; no legacy function has been removed.
 No application-wide license was present in the recovered baseline. Preserve

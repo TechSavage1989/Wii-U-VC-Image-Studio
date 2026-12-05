@@ -8,6 +8,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
     # Pinned: Playwright's Chromium does not support the Ubuntu 26.04 image ubuntu-latest now uses.
@@ -32,7 +36,7 @@ jobs:
           python scripts/check_root.py
           python -m pytest -q
   windows:
-    runs-on: windows-latest
+    runs-on: ${{ vars.USE_SERVER2025 == 'true' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","Windows","server2025"]') || 'windows-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
